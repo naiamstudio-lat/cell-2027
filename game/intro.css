@@ -1,0 +1,275 @@
+/* ============================================================
+   CELL 2027 — intro.css
+   Cinematic story intro: 5 scenes, comic-panel language.
+   Palette matches index.html / characters.css:
+   #05070A ink · #2EE6C8 mint · #8B5CF6 violet · #FF2E88 alarm
+   #E8F6F3 paper. Stencil display + monospace. No webfonts.
+   Usage: <link rel="stylesheet" href="intro.css">
+   ============================================================ */
+
+.cell-intro{
+  --ci-ink:#05070A; --ci-mint:#2EE6C8; --ci-violet:#8B5CF6;
+  --ci-alarm:#FF2E88; --ci-paper:#E8F6F3; --ci-dim:#9fb8b5;
+  --ci-stencil:Stencil,"Black Ops One","Saira Stencil One",Impact,"Arial Black",sans-serif;
+  --ci-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  position:fixed; inset:0; z-index:9999; overflow:hidden;
+  background:var(--ci-ink); color:var(--ci-paper);
+  font-family:var(--ci-mono); cursor:pointer; outline:none;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+  opacity:0; transition:opacity .55s ease;
+}
+.cell-intro.is-in{opacity:1}
+.cell-intro.is-out{opacity:0; pointer-events:none}
+.cell-intro *{box-sizing:border-box}
+
+/* ---------- scene layers (crossfade + slow Ken Burns) ---------- */
+.ci-stage{position:absolute; inset:0; background:
+  radial-gradient(ellipse at 72% 28%,#123043,var(--ci-ink) 72%)}
+.ci-scene{position:absolute; inset:0; opacity:0; visibility:hidden;
+  transition:opacity .9s ease, visibility 0s linear .9s}
+.ci-scene.is-active{opacity:1; visibility:visible;
+  transition:opacity .9s ease}
+.ci-scene img.ci-bg{position:absolute; inset:-4%; width:108%; height:108%;
+  object-fit:cover; object-position:center 42%;
+  filter:saturate(1.14) contrast(1.07) brightness(.92);
+  transform:scale(1.02)}
+.ci-scene.is-active img.ci-bg{animation:ci-kenburns 14s ease-out forwards}
+.ci-scene[data-pan="left"].is-active img.ci-bg{animation-name:ci-kenburns-l}
+.ci-scene[data-pan="zoom"].is-active img.ci-bg{animation-name:ci-kenburns-z}
+@keyframes ci-kenburns{from{transform:scale(1.10) translateX(-1.6%)}
+  to{transform:scale(1.02) translateX(1.2%)}}
+@keyframes ci-kenburns-l{from{transform:scale(1.10) translateX(1.6%)}
+  to{transform:scale(1.02) translateX(-1.2%)}}
+@keyframes ci-kenburns-z{from{transform:scale(1.16)}
+  to{transform:scale(1.03)}}
+.ci-scene::after{content:""; position:absolute; inset:0; background:
+  linear-gradient(90deg,rgba(5,7,10,.78),rgba(5,7,10,.18) 52%,transparent 74%),
+  linear-gradient(0deg,rgba(5,7,10,.94),transparent 46%),
+  linear-gradient(180deg,rgba(5,7,10,.72),transparent 26%)}
+
+/* side portrait cut-in (Steve / Kora / Officer) */
+.ci-figure{position:absolute; right:4.5%; bottom:0; z-index:2;
+  height:min(76dvh,760px); aspect-ratio:4/5; pointer-events:none;
+  opacity:0; transform:translateX(34px);
+  transition:opacity .8s ease .25s, transform .8s ease .25s;
+  -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 99%);
+          mask-image:linear-gradient(180deg,#000 78%,transparent 99%)}
+.ci-scene.is-active .ci-figure{opacity:1; transform:none}
+.ci-figure img{width:100%; height:100%; object-fit:cover;
+  object-position:top center; display:block;
+  filter:saturate(1.12) contrast(1.06)
+    drop-shadow(-14px 0 28px rgba(46,230,200,.28))
+    drop-shadow(14px 0 28px rgba(139,92,246,.30))}
+.ci-figure::after{content:attr(data-tag); position:absolute; left:0; top:9%;
+  padding:3px 9px; background:#04150f; color:var(--ci-paper);
+  font-size:12px; font-weight:800; letter-spacing:3px;
+  border:1px solid rgba(46,230,200,.55)}
+
+/* scene 4: the post-it, in plain sight */
+.ci-postit{position:absolute; z-index:3; right:16%; top:21%;
+  width:172px; padding:18px 16px 22px; color:#1c1607;
+  background:linear-gradient(165deg,#ffe97a,#ffd83d 70%,#f2c81e);
+  box-shadow:0 18px 42px rgba(0,0,0,.65),0 0 34px rgba(255,216,61,.28);
+  transform:rotate(-4deg) translateY(16px); opacity:0;
+  transition:opacity .7s ease .45s, transform .7s ease .45s;
+  font-size:15px; line-height:1.45; font-weight:700}
+.ci-scene.is-active .ci-postit{opacity:1; transform:rotate(-4deg)}
+.ci-postit b{display:block; font-family:var(--ci-stencil);
+  font-size:42px; letter-spacing:3px; line-height:1.05}
+.ci-postit small{letter-spacing:1px; font-weight:600}
+
+/* scene 2: earpiece waveform */
+.ci-wave{position:absolute; z-index:3; right:6%; top:34%;
+  display:flex; align-items:center; gap:3px; height:74px;
+  opacity:0; transition:opacity .7s ease .4s}
+.ci-scene.is-active .ci-wave{opacity:1}
+.ci-wave i{width:4px; border-radius:2px; height:6px;
+  background:linear-gradient(180deg,var(--ci-violet),var(--ci-mint));
+  box-shadow:0 0 9px rgba(46,230,200,.8);
+  animation:ci-wave 0.9s ease-in-out infinite alternate;
+  animation-delay:var(--d,0s)}
+@keyframes ci-wave{from{height:5px; opacity:.45}
+  to{height:var(--h,54px); opacity:1}}
+.ci-ear-tag{position:absolute; z-index:3; right:6%; top:calc(34% + 86px);
+  font-size:10px; letter-spacing:3px; color:var(--ci-mint);
+  padding:5px 9px; background:rgba(5,7,10,.82);
+  border:1px solid rgba(46,230,200,.55);
+  opacity:0; transition:opacity .7s ease .55s}
+.ci-scene.is-active .ci-ear-tag{opacity:1}
+
+/* scene 5: objective checklist */
+.ci-objectives{position:absolute; z-index:3; left:4.5%; top:30%;
+  width:min(430px,86vw); padding:16px 18px;
+  background:linear-gradient(160deg,rgba(46,230,200,.10),rgba(5,7,10,.78) 46%,rgba(139,92,246,.10));
+  border:1px solid rgba(46,230,200,.55); backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  opacity:0; transform:translateY(18px);
+  transition:opacity .7s ease .35s, transform .7s ease .35s}
+.ci-scene.is-active .ci-objectives{opacity:1; transform:none}
+.ci-objectives h3{margin:0 0 10px; font-size:11px; letter-spacing:4px;
+  color:var(--ci-mint)}
+.ci-objectives h3::after{content:" //"; color:var(--ci-violet)}
+.ci-objectives li{list-style:none; font-size:14.5px; line-height:1.5;
+  padding:5px 0 5px 26px; position:relative}
+.ci-objectives ul{margin:0; padding:0}
+.ci-objectives li::before{content:"▸"; position:absolute; left:4px;
+  color:var(--ci-mint); text-shadow:0 0 8px var(--ci-mint)}
+.ci-objectives li:last-child{color:#ffd7ea; font-weight:700}
+.ci-objectives li:last-child::before{content:"◆"; color:var(--ci-alarm);
+  text-shadow:0 0 9px var(--ci-alarm); font-size:11px; top:8px}
+
+/* ---------- atmosphere ---------- */
+.ci-scan{position:absolute; inset:0; z-index:6; pointer-events:none;
+  opacity:.30;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.32) 3px 4px)}
+.ci-vig{position:absolute; inset:0; z-index:6; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 44%,transparent 52%,rgba(0,0,0,.88) 100%)}
+.ci-rain{position:absolute; inset:-6% 0; z-index:5; pointer-events:none;
+  opacity:.34;
+  background:repeating-linear-gradient(105deg,transparent 0 16px,rgba(191,239,255,.15) 16px 17px,transparent 17px 34px);
+  animation:ci-rain .35s linear infinite}
+@keyframes ci-rain{to{transform:translateY(20px)}}
+/* letterbox */
+.ci-bar-top,.ci-bar-bottom{position:absolute; left:0; right:0; z-index:8;
+  height:7dvh; background:#000; pointer-events:none;
+  transition:transform 1s cubic-bezier(.22,.9,.28,1)}
+.ci-bar-top{top:0; transform:translateY(-100%)}
+.ci-bar-bottom{bottom:0; transform:translateY(100%)}
+.cell-intro.is-in .ci-bar-top,
+.cell-intro.is-in .ci-bar-bottom{transform:none}
+
+/* ---------- header: chapter + panel number ---------- */
+.ci-head{position:absolute; z-index:10; top:calc(7dvh + 16px);
+  left:4.5%; right:4.5%; display:flex; align-items:flex-start;
+  gap:16px; pointer-events:none}
+.ci-panel-no{flex:0 0 auto; width:44px; height:44px; display:grid;
+  place-items:center; font-family:var(--ci-stencil); font-size:24px;
+  color:var(--ci-mint); background:rgba(5,7,10,.82);
+  border:2px solid var(--ci-mint);
+  box-shadow:0 0 18px rgba(46,230,200,.45);
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.ci-kicker{font-size:10.5px; letter-spacing:4px; color:var(--ci-dim);
+  text-transform:uppercase}
+.ci-kicker b{color:var(--ci-paper)}
+.ci-kicker .m{color:var(--ci-mint)} .ci-kicker .v{color:#c4b5fd}
+.ci-title{margin:4px 0 0; font-family:var(--ci-stencil); font-weight:900;
+  font-size:clamp(26px,4.6vw,52px); letter-spacing:4px; line-height:1.02;
+  color:#fff; text-shadow:0 0 22px rgba(46,230,200,.5),4px 4px 0 #0b2e2a;
+  text-transform:uppercase}
+.ci-title .m{color:var(--ci-mint)} .ci-title .v{color:var(--ci-violet)}
+.ci-place{margin-top:7px; font-size:11px; letter-spacing:3px;
+  color:var(--ci-mint); text-transform:uppercase}
+.ci-place::before{content:"▸ "; color:var(--ci-violet)}
+.ci-head .ci-head-text{opacity:0; transform:translateY(-10px);
+  transition:opacity .55s ease, transform .55s ease}
+.ci-head.is-shown .ci-head-text{opacity:1; transform:none}
+
+/* ---------- dialogue box ---------- */
+.ci-dialogue{position:absolute; z-index:10; left:50%;
+  transform:translateX(-50%); bottom:calc(7dvh + 34px);
+  width:min(880px,92vw); display:flex; gap:16px; align-items:stretch;
+  padding:16px 20px 15px 16px;
+  background:linear-gradient(160deg,rgba(46,230,200,.11),rgba(5,7,10,.86) 44%,rgba(139,92,246,.11));
+  border:1px solid rgba(46,230,200,.6);
+  backdrop-filter:blur(12px) saturate(1.3);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  box-shadow:0 0 34px rgba(46,230,200,.22),inset 0 0 26px rgba(46,230,200,.06)}
+.ci-dialogue::before{content:""; position:absolute; top:0; left:0;
+  width:38px; height:2px; background:var(--ci-mint);
+  box-shadow:0 0 10px var(--ci-mint)}
+.ci-avatar{flex:0 0 76px; width:76px; min-height:92px; position:relative;
+  overflow:hidden; border:1px solid var(--ci-violet);
+  background:radial-gradient(ellipse at 50% 30%,rgba(139,92,246,.34),rgba(5,7,10,.9) 78%);
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));
+  display:grid; place-items:center;
+  font-family:var(--ci-stencil); font-size:30px; color:#c4b5fd}
+.ci-avatar img{position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:top center}
+.ci-avatar::after{content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.26) 3px 4px),
+             linear-gradient(0deg,rgba(46,230,200,.15),transparent 46%)}
+.ci-dialogue[data-speaker="kora"] .ci-avatar{border-color:var(--ci-mint);
+  color:var(--ci-mint); box-shadow:0 0 18px rgba(46,230,200,.35)}
+.ci-dialogue[data-speaker="steve"] .ci-avatar{
+  box-shadow:-7px 0 18px -7px rgba(139,92,246,.8),7px 0 18px -7px rgba(46,230,200,.65)}
+.ci-dialogue[data-speaker="narration"] .ci-avatar{border-color:rgba(159,184,181,.5);
+  color:var(--ci-dim)}
+.ci-line-wrap{flex:1; min-width:0; display:flex; flex-direction:column}
+.ci-speaker{font-size:11px; font-weight:800; letter-spacing:4px;
+  color:#c4b5fd; text-transform:uppercase; margin-bottom:6px}
+.ci-speaker small{color:var(--ci-dim); letter-spacing:2px; font-weight:600}
+.ci-dialogue[data-speaker="kora"] .ci-speaker{color:var(--ci-mint)}
+.ci-dialogue[data-speaker="narration"] .ci-speaker{color:var(--ci-dim)}
+.ci-line{margin:0; font-size:clamp(16.5px,2.3vw,21px); line-height:1.5;
+  font-weight:600; color:#f2fbf8; min-height:3em;
+  text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.ci-line .ci-caret{display:inline-block; width:.55em; height:1em;
+  margin-left:3px; vertical-align:-.12em; background:var(--ci-mint);
+  box-shadow:0 0 9px var(--ci-mint); animation:ci-blink .8s steps(1) infinite}
+@keyframes ci-blink{50%{opacity:0}}
+.ci-prompt{align-self:flex-end; margin-top:8px; font-size:10.5px;
+  letter-spacing:3px; color:var(--ci-mint); text-transform:uppercase;
+  animation:ci-prompt 1.5s ease-in-out infinite}
+.ci-prompt.is-final{color:#fff; font-weight:800; font-size:12px;
+  padding:8px 14px; border:1px solid var(--ci-mint);
+  background:rgba(46,230,200,.16);
+  box-shadow:0 0 20px rgba(46,230,200,.45)}
+@keyframes ci-prompt{50%{opacity:.35}}
+
+/* ---------- progress + skip ---------- */
+.ci-progress{position:absolute; z-index:11; left:50%;
+  transform:translateX(-50%); bottom:calc(7dvh + 14px);
+  width:min(880px,92vw); height:4px; background:rgba(159,184,181,.22)}
+.ci-progress-fill{height:100%; width:0;
+  background:linear-gradient(90deg,var(--ci-mint),var(--ci-violet));
+  box-shadow:0 0 12px rgba(46,230,200,.75);
+  transition:width .55s cubic-bezier(.22,.9,.28,1)}
+.ci-segments{position:absolute; inset:0; display:flex; gap:5px}
+.ci-segments i{flex:1; border-right:2px solid var(--ci-ink)}
+.ci-segments i:last-child{border-right:0}
+.ci-skip{position:absolute; z-index:12; top:calc(7dvh + 16px); right:4.5%;
+  font-family:var(--ci-mono); font-size:11px; font-weight:800;
+  letter-spacing:3px; color:var(--ci-paper); cursor:pointer;
+  padding:10px 16px; background:rgba(5,7,10,.78);
+  border:1px solid rgba(159,184,181,.55);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:border-color .15s, box-shadow .15s, color .15s}
+.ci-skip:hover,.ci-skip:focus-visible{color:var(--ci-mint);
+  border-color:var(--ci-mint); box-shadow:0 0 16px rgba(46,230,200,.45);
+  outline:none}
+.ci-count{position:absolute; z-index:11; right:4.5%;
+  bottom:calc(7dvh + 12px); font-size:10px; letter-spacing:3px;
+  color:var(--ci-dim)}
+
+/* ---------- responsive ---------- */
+@media (max-width:760px){
+  .ci-bar-top,.ci-bar-bottom{height:4.5dvh}
+  .ci-head{top:calc(4.5dvh + 12px); left:5%; right:5%}
+  .ci-panel-no{width:34px; height:34px; font-size:19px}
+  .ci-skip{top:auto; bottom:calc(4.5dvh + 158px); right:5%;
+    padding:8px 12px; font-size:10px}
+  .ci-figure{height:52dvh; right:-6%; opacity:0}
+  .ci-scene.is-active .ci-figure{opacity:.9}
+  .ci-wave{right:5%; top:27%}
+  .ci-ear-tag{right:5%; top:calc(27% + 84px)}
+  .ci-postit{right:6%; top:19%; width:138px; padding:13px 13px 17px;
+    font-size:13px}
+  .ci-postit b{font-size:32px}
+  .ci-objectives{left:5%; top:24%; padding:13px 15px}
+  .ci-objectives li{font-size:13.5px}
+  .ci-dialogue{bottom:calc(4.5dvh + 30px); width:94vw; gap:12px;
+    padding:13px 15px 12px 13px}
+  .ci-avatar{flex-basis:56px; width:56px; min-height:74px; font-size:23px}
+  .ci-line{min-height:3.6em}
+  .ci-progress{bottom:calc(4.5dvh + 13px); width:94vw}
+  .ci-count{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cell-intro,.ci-scene,.ci-figure,.ci-postit,.ci-objectives,
+  .ci-head .ci-head-text,.ci-progress-fill{transition-duration:.01s}
+  .ci-scene.is-active img.ci-bg,.ci-rain,.ci-wave i,.ci-prompt,
+  .ci-line .ci-caret{animation:none}
+  .ci-bar-top,.ci-bar-bottom{transition:none; transform:none}
+}

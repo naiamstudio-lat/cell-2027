@@ -1,0 +1,151 @@
+/* ============================================================
+   CELL 2027 — characters.css  (PERSONAJES + UI/HUD layer)
+   Apply: add ONE line in index.html, AFTER the inline </style>:
+     <link rel="stylesheet" href="characters.css">
+   Pure override layer: no gameplay, no JS, no layout ids changed.
+   Palette: #05070A ink · #2EE6C8 mint · #8B5CF6 violet
+            #FF2E88 alarm · #E8F6F3 paper. Stencil + monospace.
+   ============================================================ */
+:root{
+  --ink:#05070A; --mint:#2EE6C8; --violet:#8B5CF6; --alarm:#FF2E88; --paper:#E8F6F3;
+  --stencil:Stencil,"Black Ops One","Saira Stencil One",Impact,"Arial Black",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* ---------- 1. PORTRAITS: face crops, not full-body dolls ----------
+   steve.webp/officer.webp are full-body on black; object-fit:cover
+   in a tall box showed the whole doll with an unreadable face.
+   Zoom to head+shoulders per character (transform-origin = face). */
+.portraits{gap:9px;margin-bottom:12px}
+.portrait{font-family:var(--mono);font-size:9px;letter-spacing:2px;line-height:1.5}
+.portrait .ph{height:108px;border-radius:3px;
+  background:radial-gradient(ellipse at 50% 26%,rgba(139,92,246,.34),var(--ink) 78%)}
+.portrait .ph img{transition:transform .5s ease-out,filter .5s}
+.portrait:hover .ph img{filter:saturate(1.25) contrast(1.08) brightness(1.12)}
+/* Steve — violet rim (left) / mint rim (right), earpiece side up */
+.portrait:nth-child(1) .ph{border-color:rgba(139,92,246,.8);
+  box-shadow:-6px 0 18px -6px rgba(139,92,246,.75),6px 0 18px -6px rgba(46,230,200,.65),inset 0 -22px 26px -14px rgba(46,230,200,.35)}
+.portrait:nth-child(1) .ph img{transform:scale(2.55);transform-origin:47% 9%}
+.portrait:nth-child(1):hover .ph img{transform:scale(2.75) translateY(1.5%)}
+.portrait:nth-child(1) .ph::before{content:"● EARPIECE";position:absolute;left:5px;bottom:4px;z-index:2;
+  font-size:7.5px;letter-spacing:1.5px;color:var(--mint);text-shadow:0 0 7px var(--mint)}
+/* Kora — hologram: screen blend, scanlines, flicker, chromatic fringe */
+.portrait.kora .ph{border-color:var(--mint);
+  box-shadow:0 0 22px rgba(46,230,200,.5),inset 0 0 26px rgba(46,230,200,.22);
+  animation:koraFlicker 4.2s steps(1) infinite}
+.portrait.kora .ph img{transform:scale(1.15);transform-origin:54% 18%;
+  filter:saturate(1.18) contrast(1.06) brightness(.98) drop-shadow(2px 0 0 rgba(255,46,136,.35)) drop-shadow(-2px 0 0 rgba(46,230,200,.45))}
+.portrait.kora:hover .ph img{transform:scale(1.26) translateY(1%)}
+.portrait.kora .ph::before{content:"";position:absolute;left:0;right:0;top:-22%;height:22%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(46,230,200,.16),transparent);animation:scanSweep 3.4s linear infinite}
+.portrait.kora .ph::after{background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.34) 2px 3px),
+  linear-gradient(0deg,rgba(46,230,200,.22),transparent 48%)}
+@keyframes scanSweep{to{transform:translateY(560%)}}
+@keyframes koraFlicker{0%,91%,94%,100%{opacity:1}92%{opacity:.55}93%{opacity:.85}96.5%{opacity:.7}97%{opacity:1}}
+/* Officer — antagonist, dimmed + alarm edge, distracted by phone */
+.portrait:nth-child(3) .ph{border-color:rgba(255,46,136,.55);
+  box-shadow:6px 0 18px -7px rgba(255,46,136,.6),inset 0 -22px 26px -14px rgba(255,46,136,.28)}
+.portrait:nth-child(3) .ph img{transform:scale(2.7);transform-origin:50% 11%;
+  filter:saturate(.72) contrast(1.06) brightness(.88)}
+.portrait:nth-child(3):hover .ph img{transform:scale(2.9) translateY(1.5%);filter:saturate(1) brightness(1.02)}
+.portrait:nth-child(3) .ph::before{content:"◉ ON PHONE";position:absolute;left:5px;bottom:4px;z-index:2;
+  font-size:7.5px;letter-spacing:1.5px;color:var(--alarm);text-shadow:0 0 7px rgba(255,46,136,.8)}
+.portrait b{font-family:var(--stencil);font-size:12px;letter-spacing:3px;margin-top:7px;
+  text-shadow:0 0 10px rgba(46,230,200,.45)}
+
+/* ---------- 2. KORA HOLOGRAM PANEL (start screen) ---------- */
+body.has-cell #start .koraPanel{width:254px;right:4.5%;top:9%;border-radius:4px;
+  animation:holoFloat 5.5s ease-in-out infinite;
+  box-shadow:0 0 42px rgba(46,230,200,.38),inset 0 0 30px rgba(139,92,246,.14)}
+@keyframes holoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.koraPanel .ph{height:182px;border-radius:3px}
+.koraPanel .ph img{transform:scale(1.02);transform-origin:54% 14%;
+  filter:saturate(1.18) brightness(.98) drop-shadow(2px 0 0 rgba(255,46,136,.3)) drop-shadow(-2px 0 0 rgba(46,230,200,.4));
+  animation:koraFlicker 5s steps(1) infinite}
+.koraPanel .ph::before{content:"";position:absolute;left:0;right:0;top:-20%;height:20%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(46,230,200,.16),transparent);animation:scanSweep 3s linear infinite}
+.koraPanel .ph::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.3) 2px 3px),
+  linear-gradient(0deg,rgba(46,230,200,.2),transparent 45%)}
+.koraPanel .stat{font-size:10px;white-space:nowrap}
+.koraPanel .stat .track{width:64px;flex:0 0 64px}
+/* Start title/menu: less giant, unbroken button borders */
+.big{font-size:min(118px,13vw)}
+.year{font-size:min(68px,8vw);text-align:left;margin-left:4px}
+#start .menu button{clip-path:none;border-radius:3px;transition:transform .15s,box-shadow .15s,background .15s}
+#start .menu button:hover{transform:translateX(6px);box-shadow:0 0 26px rgba(46,230,200,.55)}
+
+/* ---------- 3. DIALOGUE: readable avatars + bubbles ---------- */
+#aiLog{height:208px;scroll-behavior:smooth}
+.msg{gap:9px}
+.msg .av{flex-basis:38px;width:38px;height:38px;border-radius:3px;
+  box-shadow:0 0 12px rgba(46,230,200,.4)}
+.msg .av img{transform:scale(1.9);transform-origin:58% 22%}            /* Kora face */
+.msg.me .av{box-shadow:0 0 12px rgba(139,92,246,.5)}
+.msg.me .av img{transform:scale(4.4);transform-origin:47% 6%}          /* Steve face */
+.msg .bub{font-size:12.5px;border-radius:3px}
+.msg:last-child .bub{box-shadow:0 0 16px rgba(46,230,200,.22)}
+.msg.me:last-child .bub{box-shadow:0 0 16px rgba(139,92,246,.3)}
+.msg .who{font-family:var(--stencil);letter-spacing:2.5px}
+/* Waveform: alive at idle (varied heights), full voice when .live */
+.wave{height:38px}
+.wave i{height:calc(var(--h,20px)*.38);opacity:.5;transition:height .3s,opacity .3s}
+.wave.live i{opacity:1}
+.conn{font-family:var(--mono)}
+
+/* ---------- 4. INVENTORY: 8 numbered slots, no cramped text ---------- */
+#invBar{width:min(95%,830px);border-radius:4px;counter-reset:slot;
+  box-shadow:0 0 34px rgba(46,230,200,.3),inset 0 1px 0 rgba(46,230,200,.5)}
+#invBar .slot{position:relative;min-height:62px;border-radius:3px;overflow:hidden;
+  font-size:8px;line-height:1.28;letter-spacing:.2px;counter-increment:slot}
+#invBar .slot::after{content:counter(slot,decimal-leading-zero);position:absolute;right:4px;bottom:2px;
+  font-size:8px;letter-spacing:1px;color:rgba(159,184,181,.55)}
+#invBar .slot.filled::after{color:var(--mint)}
+#invBar .slot .ic{font-size:20px;margin-bottom:2px}
+#invBar .slot.empty{color:rgba(159,184,181,.42)}
+#invBar .slot.filled:hover{transform:translateY(-3px);box-shadow:inset 0 0 16px rgba(46,230,200,.16),0 6px 18px rgba(46,230,200,.35)}
+#toast{bottom:102px;border-radius:3px}
+
+/* ---------- 5. HOTSPOTS: numbered, calmer, keyboard-visible ---------- */
+.hot{border-radius:3px;padding:7px 10px 7px 8px;background:rgba(5,7,10,.78);
+  transition:transform .15s,background .15s,box-shadow .15s}
+.hot::after{border-radius:2px;font-family:var(--mono)}
+.hot:hover,.hot:focus-visible{background:rgba(5,7,10,.94);transform:scale(1.07);outline:none;
+  box-shadow:0 0 0 2px rgba(46,230,200,.35),0 0 26px rgba(46,230,200,.7)}
+.hot.done{opacity:.16}
+.hot.done::after{background:var(--mint);color:var(--ink);box-shadow:none}
+
+/* ---------- 6. ZOOMS / MODALS: less giant, less empty ---------- */
+.card{border-radius:4px;padding:20px 22px}
+.banner{height:172px;border-radius:3px}
+.banner img{animation:zoomDrift 14s ease-in-out infinite alternate}   /* subtle parallax */
+@keyframes zoomDrift{from{transform:scale(1.02) translateX(-.6%)}to{transform:scale(1.1) translateX(.8%) translateY(-1.2%)}}
+.banner span{background:rgba(5,7,10,.72);padding:3px 7px;border-radius:2px}
+.banner .dial{opacity:.38;transform:scale(.72);transform-origin:top right} /* clocks, not bicycle wheels */
+#term{height:238px;border-radius:3px}
+#cmd{border-radius:3px}
+.pad{gap:9px}
+.pad button{border-radius:3px;min-height:58px}
+#code{font-size:38px}
+.modal{background:rgba(2,6,11,.8)}
+
+/* ---------- 7. PARALLAX / STAGE polish (JS transform untouched) ---------- */
+#art{transition:transform .9s cubic-bezier(.2,.7,.2,1);will-change:transform;
+  filter:saturate(1.18) contrast(1.07) brightness(1.05)}
+.frame{opacity:.65}
+.sceneTag,.camTag{border-radius:2px}
+
+/* ---------- 8. SMALL SCREENS + REDUCED MOTION ---------- */
+@media(max-width:900px){
+  .portrait .ph{height:82px}
+  body.has-cell #start .koraPanel{display:none}
+  #aiLog{height:128px}
+  .banner{height:128px}
+  #term{height:210px}
+  #toast{bottom:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portrait.kora .ph,.koraPanel .ph img,body.has-cell #start .koraPanel,
+  .banner img,.portrait.kora .ph::before,.koraPanel .ph::before{animation:none}
+  #art{transition:none}
+}
